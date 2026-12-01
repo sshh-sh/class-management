@@ -1,8 +1,9 @@
 /**
- * 통합 Google Apps Script 백엔드
- * - 일해용! 전담: doPost { app:'journal-management', action, userId, ... }
- * - 관피타:      doGet  ?action=get&key=...  /  ?action=set&key=...&value=...
+ * 일해용! 전담 Google Apps Script 백엔드
+ * - doPost { app:'journal-management', action, userId, ... }
+ * - (관피타 출첵은 2026-10-19부터 전용 GAS·관피타출첵 시트를 씀 → 여기 남아 있던 옛 관피타 코드는 v97에서 삭제)
  *
+ * GAS v97: 옛 관피타(KAO) 코드 삭제 — migrateKaoData·writeKaoSheet·kaoGet·오케 탭, doGet/doPost의 관피타 분기
  * GAS v96: 개념링크(진도표 위 아이콘)를 수업자료용과 같은 '수업자료' 탭·아이콘 설정에서 읽음 (없으면 예전 K~N)
  * GAS v95: 학사일정(학기 시작/종료일)이 로컬에만 저장되고 서버에 전혀 저장 안 되던 버그 수정
  *          → PropertiesService에 saveSemDates/loadSemDates로 저장, loadAll 응답에 semDatesByYear 포함
@@ -16,15 +17,6 @@
  *          (saveSyllabus/loadAll과 컬럼 순서 불일치 → 구글시트연동 결과 이상 버그 수정)
  */
 
-
-function migrateKaoData() {
-  const existingData = {"members":["김차현","김효경","소형준","오유선","이광빈","이연희","장아름","최송희"],"attendance":{"2026-06-03":{"최송희":"","장아름":""},"2026-06-27":{"최송희":"o","장아름":"o","김차현":"o","이연희":"o","김효경":"o","오유선":"o"},"2026-06-17":{"장아름":"o","김차현":"o","이연희":"o","최송희":"o","김효경":"o"},"2026-06-24":{"장아름":"o","김차현":"o","이연희":"o","최송희":"o","김효경":"o"},"2026-07-01":{"장아름":"o","이연희":"o"},"2026-07-08":{"이연희":"o"},"2026-07-15":{"이연희":"o","최송희":"o"},"2026-07-22":{"이연희":"o"},"2026-06-10":{"최송희":"o","장아름":"o","김차현":"o","이연희":"o","소형준":"o","김효경":"o","오유선":"x","이광빈":"o"},"2026-06-20":{"이연희":"o","최송희":"o","김효경":"o","오유선":"o"}},"events":[{"date":"2026-05-31","title":"태안풍천교회","content":"..."},{"date":"2026-06-10","title":"보바스병원","content":"..."},{"date":"2026-06-20","title":"시네마리허설","content":"1시~5시?"},{"date":"2026-06-27","title":"시네마","content":"..."},{"date":"2026-07-15","title":"장안초초청연주","content":"저녁7시~?"}],"dates":["2026-06-10","2026-06-17","2026-06-20","2026-06-24","2026-06-27","2026-07-01","2026-07-08","2026-07-15","2026-07-22","2026-07-29"],"deleted":["2026-06-03"],"labels":{"2026-06-10":"보바스","2026-06-20":"시네마리허설","2026-06-27":"시네마콘서트","2026-07-15":"장안초"}};
-  writeKaoSheet(existingData);
-  Logger.log('마이그레이션 완료!');
-}
-
-const KAO_SHEET    = '오케';
-const KAO_MAX_COL  = 10; // A~J열까지만 KAO 앱이 사용 (K열 이후는 사용자 메모 영역, 절대 건드리지 않음)
 
 function doPost(e) {
   try {
@@ -72,13 +64,6 @@ function doPost(e) {
         result = {success: false, message: '알 수 없는 액션'};
       }
     }
-    // KAO 관피타
-    else if (app === 'kao' && action === 'set') {
-      if (data.key === 'kao-state') {
-        try { writeKaoSheet(JSON.parse(data.value)); } catch(e) {}
-      }
-      result = {ok: true};
-    }
     else result = {success: false, message: '알 수 없는 액션'};
 
     return ContentService.createTextOutput(JSON.stringify(result)).setMimeType(ContentService.MimeType.JSON);
@@ -88,95 +73,7 @@ function doPost(e) {
 }
 
 function doGet(e) {
-  const action = e.parameter && e.parameter.action;
-  const key    = e.parameter && e.parameter.key;
-  const value  = e.parameter && e.parameter.value;
-  if (action === 'get') {
-    const val = kaoGet(key);
-    return ContentService.createTextOutput(JSON.stringify({ok: val !== null, value: val})).setMimeType(ContentService.MimeType.JSON);
-  }
-  if (action === 'set') {
-    if (key === 'kao-state') {
-      try { writeKaoSheet(JSON.parse(value)); } catch(e) {}
-    }
-    return ContentService.createTextOutput(JSON.stringify({ok: true})).setMimeType(ContentService.MimeType.JSON);
-  }
-  return ContentService.createTextOutput(JSON.stringify({status:'ok', message:'통합 GAS 작동 중'})).setMimeType(ContentService.MimeType.JSON);
-}
-
-function kaoGet(key) {
-  const sheet = getOrCreateKaoSheet();
-  const rows = sheet.getDataRange().getValues();
-  for (let i = 0; i < rows.length; i++) {
-    if (rows[i][0] === key) return rows[i][1];
-  }
-  return null;
-}
-
-function writeKaoSheet(state) {
-  const ss  = SpreadsheetApp.getActiveSpreadsheet();
-  let sheet = getOrCreateKaoSheet();
-
-  const members = state.members || [];
-  const dates   = (state.dates  || []).sort();
-  const att     = state.attendance || {};
-  const labels  = state.labels || {};
-
-  // ⚠️ 시트 전체가 아니라 A~J열(KAO_MAX_COL)까지만 지움 → L열 이후 메모는 보존됨
-  const lastRow = Math.max(sheet.getMaxRows(), dates.length + 3);
-  const clearRange = sheet.getRange(1, 1, lastRow, KAO_MAX_COL);
-  clearRange.clearContent();
-  clearRange.clearFormat();
-
-  // 1행: JSON 백업 — 숨김
-  sheet.getRange(1, 1, 1, 2).setValues([['kao-state', JSON.stringify(state)]]);
-  sheet.setRowHeight(1, 3);
-  sheet.getRange(1, 1, 1, 2).setFontColor('#ffffff');
-
-  // 2행: 헤더 — A:날짜, B:행사, C~:멤버
-  const header = ['날짜', '행사', ...members];
-  sheet.getRange(2, 1, 1, header.length).setValues([header]);
-  sheet.getRange(2, 1, 1, header.length).setFontWeight('bold').setBackground('#1D9E75').setFontColor('white');
-  sheet.setFrozenRows(2);
-
-  if (!dates.length) return;
-
-  // 날짜별 행: A=날짜, B=행사명(없으면 빈칸), C~=출석
-  const rows = dates.map(d => {
-    const dayAtt = att[d] || {};
-    return [d, labels[d] || '', ...members.map(m => {
-      const v = dayAtt[m];
-      return v === 'o' ? '참여' : v === 'x' ? '불참' : '-';
-    })];
-  });
-
-  sheet.getRange(3, 1, rows.length, header.length).setValues(rows);
-
-  // A열 날짜 왼쪽 정렬
-  sheet.getRange(2, 1, rows.length + 1, 1).setHorizontalAlignment('left');
-
-  // C열부터 참여/불참 색상
-  for (let r = 0; r < rows.length; r++) {
-    for (let c = 2; c < header.length; c++) {
-      const val  = rows[r][c];
-      const cell = sheet.getRange(r + 3, c + 1);
-      if (val === '참여')      cell.setBackground('#E1F5EE').setFontColor('#0F6E56');
-      else if (val === '불참') cell.setBackground('#FCEBEB').setFontColor('#A32D2D');
-      else                     cell.setBackground('#ffffff').setFontColor('#aaaaaa');
-    }
-  }
-
-  // ⚠️ autoResizeColumns(1, header.length)는 A~header.length열 너비만 조정하므로 L열 이후엔 영향 없음
-  sheet.autoResizeColumns(1, header.length);
-  sheet.setColumnWidth(2, 80);
-  for (let c = 3; c <= header.length; c++) sheet.setColumnWidth(c, 70);
-}
-
-function getOrCreateKaoSheet() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  let sheet = ss.getSheetByName(KAO_SHEET);
-  if (!sheet) sheet = ss.insertSheet(KAO_SHEET);
-  return sheet;
+  return ContentService.createTextOutput(JSON.stringify({status:'ok', message:'일해용! 전담 GAS 작동 중'})).setMimeType(ContentService.MimeType.JSON);
 }
 
 // ==================== 일해용! 전담 ====================
