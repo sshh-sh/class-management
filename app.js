@@ -29,6 +29,7 @@ let myTTLabels = {};
 let classTTList = [];
 let syllabusData = {};
 let conceptLinksData = {};
+let conceptMeta = { order: null, icons: {} }; // 수업자료용과 같은 대주제 순서·아이콘
 let journalData = [];
 let progressData = [];
 let progSem = 1;
@@ -189,6 +190,7 @@ function applyUserData(d) {
   if (d.timetableEvents) timetableEvents = d.timetableEvents;
   if (d.semDatesByYear) semDatesByYear = d.semDatesByYear;
   if (d.subjectHoursData) subjectHoursData = d.subjectHoursData;
+  if (d.conceptMeta) conceptMeta = d.conceptMeta;
   if (d.conceptLinks) { conceptLinksData = d.conceptLinks; buildConceptIcons(); }
   if (d.fullTimetable) fullTimetableData = d.fullTimetable;
   if (d.subjectHoursClasses) subjectHoursClasses = d.subjectHoursClasses;
@@ -222,7 +224,7 @@ async function loadUserData() {
         apiCache.set('loadAll_' + userId, { ts: now });
         localStorage.setItem(cacheKey, JSON.stringify({
           myTT, myTTLabels, classTTList, syllabusData, journals: journalData, timetableEvents,
-          semDatesByYear, subjectHoursData, conceptLinks: conceptLinksData,
+          semDatesByYear, subjectHoursData, conceptLinks: conceptLinksData, conceptMeta,
           fullTimetable: fullTimetableData, subjectHoursClasses
         }));
       }
@@ -1272,6 +1274,8 @@ function hashStr(s) {
 }
 
 function getConceptStyle(key) {
+  const m = conceptMeta.icons && conceptMeta.icons[key];
+  if (m) return { key, icon: m.icon, color: `hsl(${m.h} 45% 36%)`, bg: `hsl(${m.h} 58% 92%)` }; // 수업자료용과 같은 색
   const known = CONCEPT_ICONS.find(c => c.key === key);
   if (known) return known;
   const pick = CONCEPT_ICON_POOL[hashStr(key) % CONCEPT_ICON_POOL.length];
@@ -1281,7 +1285,7 @@ function getConceptStyle(key) {
 function buildConceptIcons() {
   const bar = document.getElementById('concept-icons-bar');
   if (!bar) return;
-  const allKeys = CONCEPT_ICONS.map(c => c.key);
+  const allKeys = conceptMeta.order ? conceptMeta.order.slice() : CONCEPT_ICONS.map(c => c.key);
   Object.keys(conceptLinksData).forEach(k => { if (!allKeys.includes(k)) allKeys.push(k); });
   bar.innerHTML = allKeys.map(key => {
     const c = getConceptStyle(key);
@@ -2033,7 +2037,7 @@ window.resetTimetableSheet = async () => {
 };
 
 // ==================== 7번: 버전 관리 ====================
-const APP_VERSION = 'v.13';
+const APP_VERSION = 'v.14';
 window.addEventListener('DOMContentLoaded', () => {
   // 버전 표시
   const vEl = document.getElementById('app-version');
