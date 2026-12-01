@@ -3,6 +3,7 @@
  * - 일해용! 전담: doPost { app:'journal-management', action, userId, ... }
  * - 관피타:      doGet  ?action=get&key=...  /  ?action=set&key=...&value=...
  *
+ * GAS v96: 개념링크(진도표 위 아이콘)를 수업자료용과 같은 '수업자료' 탭·아이콘 설정에서 읽음 (없으면 예전 K~N)
  * GAS v95: 학사일정(학기 시작/종료일)이 로컬에만 저장되고 서버에 전혀 저장 안 되던 버그 수정
  *          → PropertiesService에 saveSemDates/loadSemDates로 저장, loadAll 응답에 semDatesByYear 포함
  * GAS v89: 모둠뽑기가 별도 스크립트로 분리되어 더 이상 쓰이지 않는 모둠뽑기 코드 제거
@@ -344,6 +345,7 @@ function loadAll(userId) {
     syllabusData,
     journals: journalResult.journals,
     conceptLinks: conceptResult.data,
+    conceptMeta: { order: conceptResult.order || null, icons: conceptResult.icons || {} },
     semDatesByYear: loadSemDates(userId)
   };
 }
@@ -365,9 +367,47 @@ function saveSemDates(userId, semDatesByYear) {
 }
 
 // ---------- 개념링크 ----------
-// 진도표 시트 K~N열(10~13): 카테고리(K), 소카테고리(L), 주제(M), URL(N)
-// 병합 셀로 인한 빈칸은 위 행 값 상속
+// 2026-12-01부터: 수업자료용 앱과 같은 '수업자료' 탭(A 대주제, B 소주제, C 제목, D URL)을 읽음 (읽기만)
+//   아이콘·색은 '수업자료_설정' 탭의 '대주제 아이콘'을 따라 수업자료용과 똑같이 맞춤
+//   수업자료 탭이 없으면 예전처럼 진도표 K~N열을 읽음
+const SJ_DATA_GID = 1635305994;
+const SJ_ICON_DEF = { '지구와 우주': 'ti-planet', '생물과 몸': 'ti-leaf', '물질과 에너지': 'ti-flask', '놀이·활동': 'ti-ball-football', '수업 도구': 'ti-tools' };
+const SJ_HUES = [250, 130, 205, 20, 280, 340, 45, 170, 300, 90];
+function sj_hash(s) { let h = 7; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; }
 function loadConceptLinks() {
+  const ss = SpreadsheetApp.openById(JM_SPREADSHEET_ID);
+  const tab = ss.getSheets().find(s => s.getSheetId() === SJ_DATA_GID);
+  if (!tab) return loadConceptLinksOld();
+  const n = tab.getLastRow();
+  const rows = n > 1 ? tab.getRange(2, 1, n - 1, 4).getDisplayValues() : [];
+  const data = {}, order = [];
+  let cat = '', sub = '';
+  rows.forEach(r => {
+    const a = String(r[0]).trim(), b = String(r[1]).trim(), title = String(r[2]).trim(), d = String(r[3]).trim();
+    if (a) { cat = a; sub = ''; }
+    if (b) sub = b;
+    if (!cat || cat === '미분류') return;
+    if (!data[cat]) { data[cat] = []; order.push(cat); }
+    d.split('\n').forEach(line => line.trim().split(/\s+\/\s+/).forEach(p => {
+      const m = p.match(/https?:\/\/\S+/); if (!m) return;
+      const label = p.replace(m[0], '').trim();
+      data[cat].push({ subcat: sub, topic: title ? title.split('\n')[0] : (label || ''), url: m[0] });
+    }));
+  });
+  // 아이콘: 수업자료_설정 탭 → 없으면 수업자료용 기본값
+  let saved = {};
+  const set = ss.getSheetByName('수업자료_설정');
+  if (set && set.getLastRow() >= 2) set.getRange(2, 1, set.getLastRow() - 1, 2).getDisplayValues().forEach(r => {
+    if (r[0] === '대주제 아이콘') { try { saved = JSON.parse(r[1] || '{}'); } catch (e) {} }
+  });
+  const icons = {};
+  order.forEach((c, i) => {
+    const m = saved[c] || {};
+    icons[c] = { icon: m.icon || SJ_ICON_DEF[c] || 'ti-folder', h: m.h != null ? m.h : (i < SJ_HUES.length ? SJ_HUES[i] : sj_hash(c) % 360) };
+  });
+  return { data, order, icons };
+}
+function loadConceptLinksOld() {
   const sheet = jm_syllabusSheet();
   const rows = sheet.getDataRange().getValues();
   const data = {};
