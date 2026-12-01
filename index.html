@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>일해용! 전담</title>
-  <link rel="stylesheet" href="style.css?v=112">
+  <title>일해용!</title>
+  <link rel="stylesheet" href="style.css?v=113">
   <link rel="icon" href="images/ilhaeyong.jpg" type="image/jpeg">
   <!-- 【6번】외부 도메인 preconnect: 첫 연결 레이턴시 단축 -->
   <link rel="preconnect" href="https://www.gstatic.com">
@@ -21,7 +21,7 @@
       <div class="modal-header">
         <img src="images/ilhaeyong.jpg" class="header-icon" alt="일해용">
         <div>
-          <div class="modal-title">일해용! 전담</div>
+          <div class="modal-title">일해용!</div>
           <div class="modal-sub">서비스 이용 전 동의가 필요합니다</div>
         </div>
       </div>
@@ -48,7 +48,7 @@
       <div class="modal-header">
         <img src="images/ilhaeyong.jpg" class="header-icon" alt="일해용">
         <div>
-          <div class="modal-title">일해용! 전담</div>
+          <div class="modal-title">일해용!</div>
           <div class="modal-sub">Google 계정으로 로그인하세요</div>
         </div>
       </div>
@@ -67,9 +67,10 @@
   <header class="app-header">
     <div class="header-left">
       <img src="images/ilhaeyong.jpg" class="header-icon-main" alt="일해용" onclick="location.reload()" title="새로고침" style="cursor:pointer;">
-      <div style="display:flex;align-items:baseline;gap:10px;">
-        <div class="app-title" onclick="location.reload()" title="클릭하면 새로고침" style="cursor:pointer;">일해용! 전담</div>
-        <select class="sem-select" id="sem-select" onchange="changeSemYear()"></select>
+      <div class="title-row">
+        <div class="app-title" onclick="location.reload()" title="클릭하면 새로고침" style="cursor:pointer;">일해용!</div>
+        <button class="settings-btn" onclick="openSettings()" title="설정 (학년도, 전담/담임)" aria-label="설정"><i class="ti ti-settings"></i></button>
+        <span class="mode-label" id="mode-label"></span>
       </div>
     </div>
     <div class="header-right">
@@ -102,6 +103,12 @@
   </nav>
 
   <main class="app-content">
+
+    <div id="homeroom-placeholder" class="homeroom-placeholder">
+      <img src="images/ilhaeyong.jpg" alt="">
+      <div class="hp-title">담임 화면은 준비 중이에요</div>
+      <div class="hp-desc">설정(⚙)에서 전담으로 바꾸면 지금까지의 화면을 볼 수 있어요.</div>
+    </div>
 
     <!-- 메인 탭 -->
     <div id="tab-main" class="tab-content active">
@@ -214,8 +221,8 @@
   </main>
 
   <footer class="app-footer">
-    © 2026 일해용!전담 · 개발 최송희. 무단 복제 및 배포를 금지합니다.
-    <span class="version-badge" id="app-version">v.14</span>
+    © 2026 일해용! · 개발 최송희. 무단 복제 및 배포를 금지합니다.
+    <span class="version-badge" id="app-version">v.15</span>
   </footer>
 </div>
 
@@ -291,6 +298,28 @@
 </div>
 
 <!-- 학사일정 모달 -->
+<div id="settings-modal" class="popup-overlay hidden" onclick="closeSettings(event)">
+  <div class="popup-box settings-box">
+    <div class="popup-head">
+      <span class="popup-title">설정</span>
+      <button class="popup-close" onclick="closeSettingsDirect()">×</button>
+    </div>
+    <div class="set-row">
+      <label class="set-label" for="sem-select">학년도</label>
+      <select class="set-select" id="sem-select" onchange="onSettingsYearChange()"></select>
+    </div>
+    <div class="set-row">
+      <span class="set-label">유형</span>
+      <div class="role-seg">
+        <button type="button" class="role-btn" data-role="전담" onclick="pickRole('전담')">전담</button>
+        <button type="button" class="role-btn" data-role="담임" onclick="pickRole('담임')">담임</button>
+      </div>
+    </div>
+    <div class="set-hint">유형은 학년도마다 따로 기억해요.</div>
+    <button class="btn-primary" onclick="saveSettings()">저장</button>
+  </div>
+</div>
+
 <div id="sem-date-modal" class="popup-overlay hidden" onclick="closeSemDateModal(event)">
   <div class="popup-box">
     <div class="popup-head">
@@ -339,8 +368,8 @@
       <button class="popup-close" onclick="closeHelpDirect()">×</button>
     </div>
     <div class="help-section">
-      <div class="help-title">🐉 일해용! 전담이란?</div>
-      <div class="help-body">전담 교사의 수업 관리를 위한 웹앱입니다. 시간표·진도표·수업일지를 한 곳에서 관리할 수 있습니다.</div>
+      <div class="help-title">🐉 일해용!이란?</div>
+      <div class="help-body">전담·담임 교사의 수업 관리를 위한 웹앱입니다. 시간표·진도표·수업일지를 한 곳에서 관리할 수 있습니다.</div>
     </div>
     <div class="help-section">
       <div class="help-title">🔐 Google 로그인</div>
@@ -369,6 +398,6 @@
   </div>
 </div>
 
-<script type="module" src="app.js?v=112"></script>
+<script type="module" src="app.js?v=113"></script>
 </body>
 </html>

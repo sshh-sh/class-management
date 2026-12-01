@@ -58,6 +58,8 @@ function doPost(e) {
         result = { success: true, message: '시간표 양식이 초기화되었습니다.' };
       } else if (action === 'calcTimetable') {
         result = calcTimetable(userId, data.semYear);
+      } else if (action === 'saveAppSettings') {
+        result = saveAppSettings(userId, data.appSettings);
       } else if (action === 'saveSemDates') {
         result = saveSemDates(userId, data.semDatesByYear);
       } else {
@@ -243,8 +245,24 @@ function loadAll(userId) {
     journals: journalResult.journals,
     conceptLinks: conceptResult.data,
     conceptMeta: { order: conceptResult.order || null, icons: conceptResult.icons || {} },
-    semDatesByYear: loadSemDates(userId)
+    semDatesByYear: loadSemDates(userId),
+    appSettings: loadAppSettings(userId)
   };
+}
+
+// ==================== 설정(학년도, 전담/담임) ====================
+function loadAppSettings(userId) {
+  try {
+    const raw = PropertiesService.getScriptProperties().getProperty('appSettings_' + userId);
+    return raw ? JSON.parse(raw) : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+function saveAppSettings(userId, appSettings) {
+  PropertiesService.getScriptProperties().setProperty('appSettings_' + userId, JSON.stringify(appSettings || {}));
+  return { success: true };
 }
 
 // ==================== 학사일정(학기 시작/종료일) ====================
@@ -671,8 +689,9 @@ function saveTimetables(userId, myTT, classTTList, events) {
   }
 
   // ⑤ 담당학급: row 54부터 기존 행 모두 삭제 후 재삽입
+  // 담당학급 목록을 받았을 때만 지움 (목록 없이 내 시간표만 저장할 때 아래 구역이 지워지지 않게)
   const currLast = s.getLastRow();
-  if (currLast >= 54) s.getRange(54, 1, currLast - 53, 7).clearContent().clearFormat();
+  if (classTTList && classTTList.length && currLast >= 54) s.getRange(54, 1, currLast - 53, 7).clearContent().clearFormat();
 
   if (classTTList && classTTList.length) {
     const rows = [], styles = [];

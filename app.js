@@ -43,6 +43,9 @@ let fullTimetableData = {s1:[], s2:[]};
 let fullTTSem = (new Date().getMonth() + 1) >= 8 ? 's2' : 's1';
 let sylSem = fullTTSem; // 진도표 탭 화면에 표시할 학기
 let subjectHoursClasses = [];
+// 설정: 보고 있는 학년도 + 학년도별 유형(전담/담임)
+let appSettings = { year: null, roles: {}, updatedAt: 0 };
+let settingsDraftRole = '전담';
 // 6번: API 응답 캐시
 const apiCache = new Map();
 const API_CACHE_TTL = 5 * 60 * 1000; // 5분
@@ -61,28 +64,75 @@ function getSemDates(year, half) {
   }
 }
 
-function buildSemSelect() {
+function todaySchoolYear() {
   const today = new Date();
-  semYear = today.getMonth() >= 2 ? today.getFullYear() : today.getFullYear() - 1;
+  return today.getMonth() >= 2 ? today.getFullYear() : today.getFullYear() - 1;
+}
+
+function roleOf(year) {
+  return appSettings.roles[year] === '담임' ? '담임' : '전담';
+}
+
+function buildSemSelect() {
+  const base = todaySchoolYear();
+  semYear = appSettings.year || base;
   const select = document.getElementById('sem-select');
   if (select) {
     const years = [];
-    for (let i = -3; i <= 3; i++) {
-      years.push(semYear + i);
-    }
-    select.innerHTML = years.map(y => `<option value="${y}" ${y === semYear ? 'selected' : ''}>${y}학년도</option>`).join('');
+    for (let i = -3; i <= 3; i++) years.push(base + i);
+    if (!years.includes(semYear)) years.push(semYear);
+    years.sort((a, b) => a - b);
+    select.innerHTML = years.map(y => `<option value="${y}">${y}학년도</option>`).join('');
     select.value = semYear;
   }
 }
 
-window.changeSemYear = async () => {
-  const select = document.getElementById('sem-select');
-  semYear = parseInt(select.value);
-  currentYear = semYear;
-  currentMonth = 2; // 3월부터 시작
-  selectedDate = 1;
-  selectedDow = 1;
-  await saveUserData();
+// 올해 학년도면 오늘, 다른 학년도면 그해 3월 1일을 보여줌
+function focusSemYear() {
+  const today = new Date();
+  if (semYear === todaySchoolYear()) {
+    currentYear = today.getFullYear();
+    currentMonth = today.getMonth();
+    selectedDate = today.getDate();
+  } else {
+    currentYear = semYear;
+    currentMonth = 2;
+    selectedDate = 1;
+  }
+  selectedDow = new Date(currentYear, currentMonth, selectedDate).getDay();
+}
+
+function applyRole() {
+  const role = roleOf(semYear);
+  document.getElementById('app').classList.toggle('role-homeroom', role === '담임');
+  const label = document.getElementById('mode-label');
+  if (label) label.textContent = `${semYear} ${role}`;
+}
+
+// ==================== 설정 (학년도 · 전담/담임) ====================
+window.openSettings = () => {
+  document.getElementById('sem-select').value = semYear;
+  pickRole(roleOf(semYear));
+  document.getElementById('settings-modal').classList.remove('hidden');
+};
+window.closeSettings = (e) => { if (e.target === document.getElementById('settings-modal')) closeSettingsDirect(); };
+window.closeSettingsDirect = () => document.getElementById('settings-modal').classList.add('hidden');
+window.onSettingsYearChange = () => pickRole(roleOf(parseInt(document.getElementById('sem-select').value)));
+window.pickRole = (role) => {
+  settingsDraftRole = role;
+  document.querySelectorAll('.role-btn').forEach(b => b.classList.toggle('active', b.dataset.role === role));
+};
+window.saveSettings = () => {
+  const year = parseInt(document.getElementById('sem-select').value);
+  const yearChanged = year !== semYear;
+  appSettings = { year, roles: { ...appSettings.roles, [year]: settingsDraftRole }, updatedAt: Date.now() };
+  semYear = year;
+  persistSettings();
+  closeSettingsDirect();
+  applyRole();
+  if (!yearChanged) return;
+  focusSemYear();
+  selectedJournalYear = null;
   updateDefaultProgSem();
   buildCalendar();
   buildProgress();
@@ -90,7 +140,25 @@ window.changeSemYear = async () => {
   renderSemDateInputs();
   buildSyllabus();
   buildConceptIcons();
-  renderWeek(1, 1);
+  updateJournalFilter();
+  filterJournal();
+  renderWeek(selectedDate, selectedDow);
+};
+
+// 이 기기에 바로 저장하고, 서버에도 보내 다른 기기와 맞춤
+function persistSettings() {
+  const userId = currentUser?.email;
+  if (!userId) return;
+  try { localStorage.setItem(`appsettings_${userId}`, JSON.stringify(appSettings)); } catch(e) {}
+  fetch(GAS_URL, {
+    method: 'POST',
+    body: JSON.stringify({ app: 'journal-management', action: 'saveAppSettings', userId, appSettings })
+  }).catch(e => console.log('설정 저장 실패:', e));
+}
+
+// 서버와 이 기기 중 더 나중에 저장한 설정을 사용
+function mergeSettings(s) {
+  if (s && s.updatedAt > appSettings.updatedAt) appSettings = { year: s.year || null, roles: s.roles || {}, updatedAt: s.updatedAt };
 }
 
 // ==================== 초기화 ====================
@@ -123,10 +191,11 @@ async function initApp() {
   document.getElementById('user-email').textContent = currentUser.email || '';
   document.getElementById('sync-badge').style.display = 'block';
 
+  try { mergeSettings(JSON.parse(localStorage.getItem(`appsettings_${currentUser.email}`))); } catch(e) {}
   await loadUserData();
   buildSemSelect();
-  currentYear = semYear;
-  currentMonth = new Date().getMonth();
+  focusSemYear();
+  applyRole();
   updateDefaultProgSem();
 
   buildCalendar();
@@ -140,10 +209,7 @@ async function initApp() {
   filterJournal();
   updateJournalFilter();
 
-  const today = new Date();
-  selectedDate = today.getDate();
-  selectedDow = today.getDay() === 0 ? 0 : today.getDay();
-  renderWeek(today.getDate(), today.getDay());
+  renderWeek(selectedDate, selectedDow);
 }
 
 // ==================== 개인정보 / 로그인 ====================
@@ -194,6 +260,7 @@ function applyUserData(d) {
   if (d.conceptLinks) { conceptLinksData = d.conceptLinks; buildConceptIcons(); }
   if (d.fullTimetable) fullTimetableData = d.fullTimetable;
   if (d.subjectHoursClasses) subjectHoursClasses = d.subjectHoursClasses;
+  mergeSettings(d.appSettings);
 }
 
 async function loadUserData() {
@@ -225,7 +292,7 @@ async function loadUserData() {
         localStorage.setItem(cacheKey, JSON.stringify({
           myTT, myTTLabels, classTTList, syllabusData, journals: journalData, timetableEvents,
           semDatesByYear, subjectHoursData, conceptLinks: conceptLinksData, conceptMeta,
-          fullTimetable: fullTimetableData, subjectHoursClasses
+          fullTimetable: fullTimetableData, subjectHoursClasses, appSettings
         }));
       }
     } catch(e) {
@@ -2037,7 +2104,7 @@ window.resetTimetableSheet = async () => {
 };
 
 // ==================== 7번: 버전 관리 ====================
-const APP_VERSION = 'v.14';
+const APP_VERSION = 'v.15';
 window.addEventListener('DOMContentLoaded', () => {
   // 버전 표시
   const vEl = document.getElementById('app-version');
