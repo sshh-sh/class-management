@@ -32,9 +32,9 @@ Google Apps Script(GAS) + HTML/JS/CSS 구성의 **학교 교사용 수업 관리
 
 GAS 웹앱 URL:
 ```
-https://script.google.com/macros/s/AKfycbxFWZfb8UiF0F4IFXilanRUhURvIZhiBJcWKe3pM_Cs4yFw3Tw93hLNbkBocbnxg0gb/exec
+https://script.google.com/macros/s/AKfycbzPWXe-TSitNMmsRWjE3SL17zlmD5PupMXY1XqFLi8MDenHAthVM8nW-_iddkf5aWUJ/exec
 ```
-(`app.js` 17번 줄 `GAS_URL` 상수)
+(`app.js`의 `GAS_URL` 상수 · GAS 프로젝트 이름 `일해용전담` · 2026-12-01 옛 배포는 모두 보관처리하고 이 배포 하나만 남김)
 
 GAS Script ID (gas_updater.js 배포 대상):
 ```
