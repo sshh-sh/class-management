@@ -186,7 +186,12 @@ window.addEventListener('DOMContentLoaded', () => {
 async function initApp() {
   const photo = document.getElementById('user-photo');
   const name = document.getElementById('user-name');
-  if (currentUser.photoURL) { photo.src = currentUser.photoURL; photo.style.display = 'inline-block'; }
+  const initial = document.getElementById('user-initial');
+  initial.textContent = (currentUser.displayName || currentUser.email || '나').trim().charAt(0) || '나';
+  if (currentUser.photoURL) {
+    photo.onerror = () => { photo.style.display = 'none'; initial.style.display = ''; };
+    photo.src = currentUser.photoURL; photo.style.display = 'block'; initial.style.display = 'none';
+  }
   name.textContent = currentUser.displayName || currentUser.email;
   document.getElementById('user-email').textContent = currentUser.email || '';
   document.getElementById('sync-badge').style.display = 'block';
@@ -238,6 +243,9 @@ window.logout = async () => {
 
 window.toggleProfileDropdown = () => {
   document.getElementById('profile-dropdown').classList.toggle('hidden');
+};
+window.closeProfileDropdown = () => {
+  document.getElementById('profile-dropdown').classList.add('hidden');
 };
 
 document.addEventListener('click', (e) => {
@@ -1824,6 +1832,11 @@ function updateSheetsBtn(connected) {
   const btn = document.getElementById('sheets-btn');
   const icon = document.getElementById('sheets-status-icon');
   const text = document.getElementById('sheets-status-text');
+  const dot = document.getElementById('sheets-dot');
+  if (dot) {
+    dot.classList.toggle('connected', !!connected);
+    dot.title = connected ? '구글 시트 연결됨' : '구글 시트 연결 안 됨';
+  }
   if (!btn) return;
   if (connected) {
     btn.classList.add('connected');
@@ -2104,7 +2117,7 @@ window.resetTimetableSheet = async () => {
 };
 
 // ==================== 7번: 버전 관리 ====================
-const APP_VERSION = 'v.16';
+const APP_VERSION = 'v.17';
 window.addEventListener('DOMContentLoaded', () => {
   // 버전 표시
   const vEl = document.getElementById('app-version');

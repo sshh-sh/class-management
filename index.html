@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>일해용!</title>
-  <link rel="stylesheet" href="style.css?v=114">
+  <link rel="stylesheet" href="style.css?v=115">
   <link rel="icon" href="images/ilhaeyong.jpg" type="image/jpeg">
   <!-- 【6번】외부 도메인 preconnect: 첫 연결 레이턴시 단축 -->
   <link rel="preconnect" href="https://www.gstatic.com">
@@ -74,25 +74,31 @@
       </div>
     </div>
     <div class="header-right">
-      <a class="icon-btn shortcut-iscream" href="https://www.i-scream.co.kr/user/main/MainPage.do" target="_blank" rel="noopener" title="아이스크림" aria-label="아이스크림 사이트 열기">🍦</a>
-      <a class="icon-btn shortcut-viva" href="https://e.vivasam.com/main" target="_blank" rel="noopener" title="비바샘" aria-label="비바샘 사이트 열기"><i class="ti ti-school"></i></a>
-      <a class="icon-btn shortcut-dice"href="https://sshh-sh.github.io/jari/" target="_blank" rel="noopener" title="모둠뽑기" aria-label="모둠뽑기 사이트 열기">🎲</a>
-      <a class="icon-btn shortcut-sueop" href="https://sshh-sh.github.io/sueopjaryo/" target="_blank" rel="noopener" title="수업자료용" aria-label="수업자료용 사이트 열기"><i class="ti ti-books"></i></a>
-      <a class="icon-btn shortcut-sheet" href="https://docs.google.com/spreadsheets/d/15guvRV5h9kD1iTyoIjDbPaBDDe0OaiqNeV15ILx_3_E/edit?gid=1670895759#gid=1670895759" target="_blank" rel="noopener" title="구글시트" aria-label="구글시트 열기"><i class="ti ti-table"></i></a>
-      <button class="header-btn" id="sheets-btn" onclick="openSheetsModal()" title="구글 시트 연결">
-        <span id="sheets-status-icon">☁</span>
-        <span id="sheets-status-text">구글 시트 연결</span>
-      </button>
+      <a class="shortcut-tile tile-sheet" href="https://docs.google.com/spreadsheets/d/15guvRV5h9kD1iTyoIjDbPaBDDe0OaiqNeV15ILx_3_E/edit?gid=1670895759#gid=1670895759" target="_blank" rel="noopener" title="구글시트" aria-label="구글시트 열기"><span class="t-full">구글<br>시트</span><span class="t-short">시트</span></a>
+      <a class="shortcut-tile tile-sueop" href="https://sshh-sh.github.io/sueopjaryo/" target="_blank" rel="noopener" title="수업자료용" aria-label="수업자료용 사이트 열기"><span class="t-full">수업<br>자료</span><span class="t-short">자료</span></a>
+      <a class="shortcut-tile tile-iscream" href="https://www.i-scream.co.kr/user/main/MainPage.do" target="_blank" rel="noopener" title="아이스크림" aria-label="아이스크림 사이트 열기"><span class="t-full">아이스<br>크림</span><span class="t-short">아이스</span></a>
+      <a class="shortcut-tile tile-viva" href="https://e.vivasam.com/main" target="_blank" rel="noopener" title="비바샘" aria-label="비바샘 사이트 열기"><span class="t-full">비바샘</span><span class="t-short">비바</span></a>
+      <a class="shortcut-tile tile-dice" href="https://sshh-sh.github.io/jari/" target="_blank" rel="noopener" title="모둠뽑기" aria-label="모둠뽑기 사이트 열기"><span class="t-full">모둠<br>뽑기</span><span class="t-short">모둠</span></a>
       <div class="profile-wrap" id="profile-wrap">
-        <img id="user-photo" class="profile-photo" src="" alt="프로필" onclick="toggleProfileDropdown()" style="display:none;">
+        <button class="profile-btn" onclick="toggleProfileDropdown()" title="내 정보 · 시트 연결 · 사용설명서" aria-label="내 정보 메뉴 열기">
+          <img id="user-photo" class="profile-photo" src="" alt="프로필" style="display:none;">
+          <span id="user-initial" class="profile-initial">나</span>
+          <span id="sheets-dot" class="sheets-dot" title="구글 시트 연결 안 됨"></span>
+        </button>
         <div class="profile-dropdown hidden" id="profile-dropdown">
           <div class="profile-dd-name" id="user-name"></div>
           <div class="profile-dd-email" id="user-email"></div>
           <span class="sync-badge" id="sync-badge" style="display:none;">동기화 완료 ✓</span>
+          <div class="profile-dd-sep"></div>
+          <button class="profile-dd-item" id="sheets-btn" onclick="closeProfileDropdown();openSheetsModal()">
+            <span id="sheets-status-icon">☁</span>
+            <span id="sheets-status-text">구글 시트 연결</span>
+          </button>
+          <button class="profile-dd-item" onclick="closeProfileDropdown();openHelp()"><span class="dd-q">?</span><span>사용설명서</span></button>
+          <div class="profile-dd-sep"></div>
           <button class="logout-btn-full" onclick="logout()">로그아웃</button>
         </div>
       </div>
-      <button class="icon-btn" onclick="openHelp()" title="사용설명서">?</button>
     </div>
   </header>
 
@@ -224,7 +230,7 @@
 
   <footer class="app-footer">
     © 2026 일해용! · 개발 최송희. 무단 복제 및 배포를 금지합니다.
-    <span class="version-badge" id="app-version">v.16</span>
+    <span class="version-badge" id="app-version">v.17</span>
   </footer>
 </div>
 
@@ -400,6 +406,6 @@
   </div>
 </div>
 
-<script type="module" src="app.js?v=114"></script>
+<script type="module" src="app.js?v=115"></script>
 </body>
 </html>

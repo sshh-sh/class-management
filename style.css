@@ -37,9 +37,18 @@ body{font-family:'Noto Sans KR',sans-serif;font-size:17px;background:#f5f5f5;col
 .header-btn.connected{background:#e8f5e9;border-color:#81c784;color:#2e7d32;}
 .btn-small-text{font-size:11px;color:#888;text-decoration:underline;cursor:pointer;background:none;border:none;padding:0;}
 .profile-wrap{position:relative;}
-.profile-photo{width:36px;height:36px;border-radius:50%;object-fit:cover;cursor:pointer;border:2px solid #EEEDFE;}
-.profile-photo:hover{border-color:#AFA9EC;}
-.profile-dropdown{position:absolute;top:44px;right:0;background:#fff;border:0.5px solid #ddd;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,0.12);padding:14px 16px;min-width:180px;z-index:100;text-align:left;}
+.profile-btn{position:relative;width:50px;height:50px;padding:0;margin-left:4px;border:2px solid #EEEDFE;border-radius:50%;background:#EEEDFE;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.profile-btn:hover{border-color:#AFA9EC;}
+.profile-photo{width:100%;height:100%;border-radius:50%;object-fit:cover;}
+.profile-initial{font-size:18px;font-weight:700;color:#534AB7;}
+.sheets-dot{position:absolute;right:-2px;bottom:-2px;width:14px;height:14px;border-radius:50%;background:#E24B4A;border:2px solid #fff;}
+.sheets-dot.connected{background:#4CAF50;}
+.profile-dd-sep{height:0.5px;background:#e5e5e5;margin:8px 0;}
+.profile-dd-item{width:100%;display:flex;align-items:center;gap:8px;background:none;border:none;border-radius:8px;padding:8px 6px;font-size:13px;color:#444;cursor:pointer;text-align:left;white-space:nowrap;}
+.profile-dd-item:hover{background:#f3f3f3;}
+.profile-dd-item.connected{background:#e8f5e9;color:#2e7d32;}
+.dd-q{display:inline-flex;width:18px;justify-content:center;font-weight:700;}
+.profile-dropdown{position:absolute;top:58px;right:0;background:#fff;border:0.5px solid #ddd;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,0.12);padding:14px 16px;min-width:180px;z-index:100;text-align:left;}
 .profile-dd-name{font-size:14px;font-weight:600;color:#333;}
 .profile-dd-email{font-size:12px;color:#888;margin-top:2px;margin-bottom:8px;}
 .sync-badge{font-size:11px;color:#534AB7;font-weight:500;display:block;margin-bottom:8px;}
@@ -48,16 +57,19 @@ body{font-family:'Noto Sans KR',sans-serif;font-size:17px;background:#f5f5f5;col
 .icon-btn{background:#f0f0f0;border:0.5px solid #ddd;border-radius:50%;width:34px;height:34px;font-size:15px;font-weight:500;cursor:pointer;color:#555;display:flex;align-items:center;justify-content:center;}
 .icon-btn:hover{background:#e8e8e8;}
 a.icon-btn{text-decoration:none;flex-shrink:0;}
-.shortcut-iscream{background:#FBEAF0;border-color:#ED93B1;font-size:18px;line-height:1;}
-.shortcut-iscream:hover{background:#F4C0D1;}
-.shortcut-viva{background:#E6F1FB;border-color:#85B7EB;color:#185FA5;font-size:18px;}
-.shortcut-viva:hover{background:#B5D4F4;}
-.shortcut-dice{background:#EEEDFE;border-color:#AFA9EC;font-size:18px;line-height:1;}
-.shortcut-dice:hover{background:#CECBF6;}
-.shortcut-sueop{background:#E1F5EE;border-color:#5DCAA5;color:#0F6E56;font-size:18px;}
-.shortcut-sueop:hover{background:#9FE1CB;}
-.shortcut-sheet{background:#EAF3DE;border-color:#97C459;color:#3B6D11;font-size:18px;}
-.shortcut-sheet:hover{background:#C0DD97;}
+.shortcut-tile{width:62px;height:62px;border-radius:16px;border:1px solid;display:flex;align-items:center;justify-content:center;text-align:center;font-size:14px;font-weight:700;line-height:1.25;letter-spacing:-0.3px;text-decoration:none;flex-shrink:0;transition:transform 0.12s;}
+.shortcut-tile:hover{transform:translateY(-2px);}
+.shortcut-tile .t-short{display:none;}
+.tile-sheet{background:#EAF3DE;border-color:#97C459;color:#27500A;}
+.tile-sheet:hover{background:#C0DD97;}
+.tile-sueop{background:#E1F5EE;border-color:#5DCAA5;color:#085041;}
+.tile-sueop:hover{background:#9FE1CB;}
+.tile-iscream{background:#FBEAF0;border-color:#ED93B1;color:#72243E;}
+.tile-iscream:hover{background:#F4C0D1;}
+.tile-viva{background:#E6F1FB;border-color:#85B7EB;color:#0C447C;}
+.tile-viva:hover{background:#B5D4F4;}
+.tile-dice{background:#EEEDFE;border-color:#AFA9EC;color:#3C3489;}
+.tile-dice:hover{background:#CECBF6;}
 
 .tab-bar{flex-shrink:0;display:flex;gap:4px;padding:8px 28px 0;background:#fff;border-bottom:0.5px solid #e0e0e0;}
 .tab{padding:8px 22px;border-radius:20px 20px 0 0;font-size:22.5px;cursor:pointer;border:0.5px solid transparent;color:#888;background:none;}
@@ -473,6 +485,17 @@ body{font-size:17px;}
   .vacation-input-date{width:100%;}
 }
 
+/* 좁은 화면 (600px 이하): 바로가기 타일을 작게, 짧은 이름으로 */
+@media(max-width:600px){
+  .shortcut-tile{width:36px;height:36px;border-radius:10px;font-size:11px;letter-spacing:-0.6px;}
+  .shortcut-tile .t-full{display:none;}
+  .shortcut-tile .t-short{display:inline;}
+  .profile-btn{width:34px;height:34px;margin-left:2px;}
+  .profile-initial{font-size:14px;}
+  .sheets-dot{width:11px;height:11px;}
+  .profile-dropdown{top:42px;}
+}
+
 /* 소형 모바일 (480px 이하) */
 @media(max-width:480px){
   body{font-size:12px;}
@@ -486,11 +509,10 @@ body{font-size:17px;}
   .mode-label{display:none;}
   .app-title{font-size:16px;white-space:nowrap;}
   .header-right{gap:3px;}
-  #sheets-status-text{display:none;}
   .header-btn{padding:0;width:30px;height:30px;justify-content:center;border-radius:50%;font-size:14px;}
   .icon-btn{width:30px;height:30px;}
-  .shortcut-iscream,.shortcut-viva,.shortcut-dice,.shortcut-sueop,.shortcut-sheet{font-size:16px;}
-  .profile-photo{width:30px;height:30px;}
+  .shortcut-tile{width:33px;height:33px;font-size:10px;}
+  .profile-btn{width:31px;height:31px;}
   .cal-title{font-size:16px;}
   .day-cell{font-size:14px;}
   .day-cell.today span,.day-cell.selected span{width:26px;height:26px;font-size:14px;}
@@ -509,6 +531,7 @@ body{font-size:17px;}
 @media(max-width:340px){
   .header-icon-main{display:none;}
   .app-title{font-size:14px;}
-  .icon-btn,.header-btn,.profile-photo{width:26px;height:26px;}
-  .shortcut-iscream,.shortcut-viva,.shortcut-dice,.shortcut-sueop,.shortcut-sheet{font-size:14px;}
+  .icon-btn,.header-btn{width:26px;height:26px;}
+  .shortcut-tile{width:30px;height:30px;font-size:9.5px;border-radius:8px;}
+  .profile-btn{width:28px;height:28px;}
 }
