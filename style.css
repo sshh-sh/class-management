@@ -48,6 +48,10 @@ body{font-family:'Noto Sans KR',sans-serif;font-size:17px;background:#f5f5f5;col
 .icon-btn{background:#f0f0f0;border:0.5px solid #ddd;border-radius:50%;width:34px;height:34px;font-size:15px;font-weight:500;cursor:pointer;color:#555;display:flex;align-items:center;justify-content:center;}
 .icon-btn:hover{background:#e8e8e8;}
 a.icon-btn{text-decoration:none;flex-shrink:0;}
+.shortcut-iscream{background:#FBEAF0;border-color:#ED93B1;font-size:18px;line-height:1;}
+.shortcut-iscream:hover{background:#F4C0D1;}
+.shortcut-viva{background:#E6F1FB;border-color:#85B7EB;color:#185FA5;font-size:18px;}
+.shortcut-viva:hover{background:#B5D4F4;}
 .shortcut-dice{background:#EEEDFE;border-color:#AFA9EC;font-size:18px;line-height:1;}
 .shortcut-dice:hover{background:#CECBF6;}
 .shortcut-sueop{background:#E1F5EE;border-color:#5DCAA5;color:#0F6E56;font-size:18px;}
@@ -485,7 +489,7 @@ body{font-size:17px;}
   #sheets-status-text{display:none;}
   .header-btn{padding:0;width:30px;height:30px;justify-content:center;border-radius:50%;font-size:14px;}
   .icon-btn{width:30px;height:30px;}
-  .shortcut-dice,.shortcut-sueop,.shortcut-sheet{font-size:16px;}
+  .shortcut-iscream,.shortcut-viva,.shortcut-dice,.shortcut-sueop,.shortcut-sheet{font-size:16px;}
   .profile-photo{width:30px;height:30px;}
   .cal-title{font-size:16px;}
   .day-cell{font-size:14px;}
@@ -506,5 +510,5 @@ body{font-size:17px;}
   .header-icon-main{display:none;}
   .app-title{font-size:14px;}
   .icon-btn,.header-btn,.profile-photo{width:26px;height:26px;}
-  .shortcut-dice,.shortcut-sueop,.shortcut-sheet{font-size:14px;}
+  .shortcut-iscream,.shortcut-viva,.shortcut-dice,.shortcut-sueop,.shortcut-sheet{font-size:14px;}
 }
