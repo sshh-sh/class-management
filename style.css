@@ -60,16 +60,8 @@ a.icon-btn{text-decoration:none;flex-shrink:0;}
 .shortcut-tile{width:62px;height:62px;border-radius:16px;border:1px solid;display:flex;align-items:center;justify-content:center;text-align:center;font-size:14px;font-weight:700;line-height:1.25;letter-spacing:-0.3px;text-decoration:none;flex-shrink:0;transition:transform 0.12s;}
 .shortcut-tile:hover{transform:translateY(-2px);}
 .shortcut-tile .t-short{display:none;}
-.tile-sheet{background:#EAF3DE;border-color:#97C459;color:#27500A;}
-.tile-sheet:hover{background:#C0DD97;}
-.tile-sueop{background:#E1F5EE;border-color:#5DCAA5;color:#085041;}
-.tile-sueop:hover{background:#9FE1CB;}
-.tile-iscream{background:#FBEAF0;border-color:#ED93B1;color:#72243E;}
-.tile-iscream:hover{background:#F4C0D1;}
-.tile-viva{background:#E6F1FB;border-color:#85B7EB;color:#0C447C;}
-.tile-viva:hover{background:#B5D4F4;}
-.tile-dice{background:#EEEDFE;border-color:#AFA9EC;color:#3C3489;}
-.tile-dice:hover{background:#CECBF6;}
+.tile-custom{background:var(--sc-bg);border-color:var(--sc-bd);color:var(--sc-fg);}
+.tile-custom:hover{background:var(--sc-hv);}
 .custom-shortcuts{display:contents;}
 .shortcut-strip{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
 .tile-add{background:#fff;border-style:dashed;border-color:#bbb;color:#999;font-size:26px;font-weight:400;cursor:pointer;font-family:inherit;padding:0;}
@@ -79,9 +71,24 @@ a.icon-btn{text-decoration:none;flex-shrink:0;}
 .sc-swatch{width:14px;height:14px;border-radius:4px;border:1px solid;flex-shrink:0;}
 .sc-name{font-size:14px;font-weight:600;color:#333;flex-shrink:0;}
 .sc-url{font-size:12px;color:#999;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-.sc-del{background:none;border:none;color:#bbb;font-size:18px;cursor:pointer;padding:0 4px;line-height:1;}
-.sc-del:hover{color:#E24B4A;}
+.sc-item.editing{border-color:#534AB7;background:#F6F5FE;}
+.sc-btn{background:none;border:0.5px solid #e4e4e4;border-radius:6px;color:#777;font-size:15px;display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;cursor:pointer;padding:0;flex-shrink:0;font-family:inherit;}
+.sc-btn:hover:not(:disabled){background:#EEEDFE;color:#534AB7;border-color:#AFA9EC;}
+.sc-btn:disabled{opacity:0.3;cursor:default;}
+.sc-del{font-size:15px;}
+.sc-del:hover:not(:disabled){background:#fdeaea;color:#E24B4A;border-color:#e8a8a8;}
 .sc-empty{font-size:13px;color:#aaa;}
+.sc-list{max-height:300px;overflow-y:auto;}
+.sc-form-head{display:flex;align-items:center;justify-content:space-between;margin:4px 0 10px;padding-top:12px;border-top:0.5px solid #eee;}
+.sc-form-title{font-size:14px;font-weight:600;color:#3C3489;}
+.sc-reset{background:none;border:none;color:#aaa;font-size:12px;cursor:pointer;text-decoration:underline;font-family:inherit;}
+.sc-reset:hover{color:#E24B4A;}
+.sc-colors{flex:1;display:flex;flex-wrap:wrap;gap:6px;}
+.sc-color{width:24px;height:24px;border-radius:6px;border:1.5px solid;cursor:pointer;padding:0;}
+.sc-color.active{outline:2px solid #534AB7;outline-offset:2px;}
+.sc-actions{display:flex;gap:8px;}
+.sc-actions .btn-primary{flex:1;}
+.sc-cancel{background:#f5f5f5;border:0.5px solid #ddd;border-radius:10px;padding:0 18px;font-size:15px;color:#555;cursor:pointer;font-family:inherit;}
 
 .tab-bar{flex-shrink:0;display:flex;gap:4px;padding:8px 28px 0;background:#fff;border-bottom:0.5px solid #e0e0e0;}
 .tab{padding:8px 22px;border-radius:20px 20px 0 0;font-size:22.5px;cursor:pointer;border:0.5px solid transparent;color:#888;background:none;}
@@ -317,6 +324,7 @@ a.icon-btn{text-decoration:none;flex-shrink:0;}
 .settings-btn:hover{background:#EEEDFE;}
 .mode-label{font-size:14px;color:#7F77DD;white-space:nowrap;}
 .settings-box{max-width:340px;}
+#shortcut-modal .settings-box{max-width:400px;}
 .set-row{display:flex;align-items:center;gap:12px;margin-bottom:12px;}
 .set-label{font-size:14px;color:#534AB7;font-weight:600;width:48px;flex-shrink:0;}
 .set-select{flex:1;font-size:15px;padding:7px 8px;border:0.5px solid #ddd;border-radius:8px;font-family:inherit;background:#fff;}

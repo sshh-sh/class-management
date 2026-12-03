@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>일해용!</title>
-  <link rel="stylesheet" href="style.css?v=116">
+  <link rel="stylesheet" href="style.css?v=117">
   <link rel="icon" href="images/ilhaeyong.jpg" type="image/jpeg">
   <!-- 【6번】외부 도메인 preconnect: 첫 연결 레이턴시 단축 -->
   <link rel="preconnect" href="https://www.gstatic.com">
@@ -75,13 +75,8 @@
     </div>
     <div class="header-right">
       <div class="shortcut-strip">
-<a class="shortcut-tile tile-sheet" href="https://docs.google.com/spreadsheets/d/15guvRV5h9kD1iTyoIjDbPaBDDe0OaiqNeV15ILx_3_E/edit?gid=1670895759#gid=1670895759" target="_blank" rel="noopener" title="구글시트" aria-label="구글시트 열기"><span class="t-full">구글<br>시트</span><span class="t-short">시트</span></a>
-      <a class="shortcut-tile tile-sueop" href="https://sshh-sh.github.io/sueopjaryo/" target="_blank" rel="noopener" title="수업자료용" aria-label="수업자료용 사이트 열기"><span class="t-full">수업<br>자료</span><span class="t-short">자료</span></a>
-      <a class="shortcut-tile tile-iscream" href="https://www.i-scream.co.kr/user/main/MainPage.do" target="_blank" rel="noopener" title="아이스크림" aria-label="아이스크림 사이트 열기"><span class="t-full">아이스<br>크림</span><span class="t-short">아이스</span></a>
-      <a class="shortcut-tile tile-viva" href="https://e.vivasam.com/main" target="_blank" rel="noopener" title="비바샘" aria-label="비바샘 사이트 열기"><span class="t-full">비바샘</span><span class="t-short">비바</span></a>
-      <a class="shortcut-tile tile-dice" href="https://sshh-sh.github.io/jari/" target="_blank" rel="noopener" title="모둠뽑기" aria-label="모둠뽑기 사이트 열기"><span class="t-full">모둠<br>뽑기</span><span class="t-short">모둠</span></a>
 <span id="custom-shortcuts" class="custom-shortcuts"></span>
-<button type="button" class="shortcut-tile tile-add" onclick="openShortcutModal()" title="사이트 추가" aria-label="바로가기 사이트 추가">+</button>
+<button type="button" class="shortcut-tile tile-add" onclick="openShortcutModal()" title="바로가기 추가·순서·수정" aria-label="바로가기 관리">+</button>
 </div>
       <div class="profile-wrap" id="profile-wrap">
         <button class="profile-btn" onclick="toggleProfileDropdown()" title="내 정보 · 시트 연결 · 사용설명서" aria-label="내 정보 메뉴 열기">
@@ -234,7 +229,7 @@
 
   <footer class="app-footer">
     © 2026 일해용! · 개발 최송희. 무단 복제 및 배포를 금지합니다.
-    <span class="version-badge" id="app-version">v.18</span>
+    <span class="version-badge" id="app-version">v.19</span>
   </footer>
 </div>
 
@@ -313,20 +308,28 @@
 <div id="shortcut-modal" class="popup-overlay hidden" onclick="closeShortcutModal(event)">
   <div class="popup-box settings-box">
     <div class="popup-head">
-      <span class="popup-title">바로가기 사이트</span>
+      <span class="popup-title">바로가기 관리</span>
       <button class="popup-close" onclick="closeShortcutModalDirect()">×</button>
     </div>
     <div id="sc-list" class="sc-list"></div>
+    <div class="sc-form-head"><span id="sc-form-title" class="sc-form-title">새 사이트 추가</span><button type="button" class="sc-reset" onclick="resetShortcuts()">처음 상태로</button></div>
     <div class="set-row">
       <label class="set-label" for="sc-name">이름</label>
-      <input class="set-select" id="sc-name" maxlength="6" placeholder="예: 에듀넷">
+      <input class="set-select" id="sc-name" maxlength="6" placeholder="예: 에듀넷 (6글자까지)">
     </div>
     <div class="set-row">
       <label class="set-label" for="sc-url">주소</label>
-      <input class="set-select" id="sc-url" placeholder="예: www.edunet.net" onkeydown="if(event.key==='Enter')addShortcut()">
+      <input class="set-select" id="sc-url" placeholder="예: www.edunet.net" onkeydown="if(event.key==='Enter')submitShortcut()">
     </div>
-    <div class="set-hint" id="sc-hint">이름은 6글자까지예요. 추가한 사이트는 다른 기기에서도 보여요.</div>
-    <button class="btn-primary" onclick="addShortcut()">추가</button>
+    <div class="set-row">
+      <span class="set-label">색</span>
+      <div id="sc-colors" class="sc-colors"></div>
+    </div>
+    <div class="set-hint" id="sc-hint"></div>
+    <div class="sc-actions">
+      <button class="btn-primary" id="sc-submit" onclick="submitShortcut()">추가</button>
+      <button class="sc-cancel hidden" id="sc-cancel" onclick="cancelScEdit()">취소</button>
+    </div>
   </div>
 </div>
 
@@ -430,6 +433,6 @@
   </div>
 </div>
 
-<script type="module" src="app.js?v=116"></script>
+<script type="module" src="app.js?v=117"></script>
 </body>
 </html>
