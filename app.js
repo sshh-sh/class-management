@@ -44,7 +44,7 @@ let fullTTSem = (new Date().getMonth() + 1) >= 8 ? 's2' : 's1';
 let sylSem = fullTTSem; // 진도표 탭 화면에 표시할 학기
 let subjectHoursClasses = [];
 // 설정: 보고 있는 학년도 + 학년도별 유형(전담/담임)
-let appSettings = { year: null, roles: {}, updatedAt: 0 };
+let appSettings = { year: null, roles: {}, shortcuts: [], updatedAt: 0 };
 let settingsDraftRole = '전담';
 // 6번: API 응답 캐시
 const apiCache = new Map();
@@ -125,7 +125,7 @@ window.pickRole = (role) => {
 window.saveSettings = () => {
   const year = parseInt(document.getElementById('sem-select').value);
   const yearChanged = year !== semYear;
-  appSettings = { year, roles: { ...appSettings.roles, [year]: settingsDraftRole }, updatedAt: Date.now() };
+  appSettings = { ...appSettings, year, roles: { ...appSettings.roles, [year]: settingsDraftRole }, updatedAt: Date.now() };
   semYear = year;
   persistSettings();
   closeSettingsDirect();
@@ -158,8 +158,84 @@ function persistSettings() {
 
 // 서버와 이 기기 중 더 나중에 저장한 설정을 사용
 function mergeSettings(s) {
-  if (s && s.updatedAt > appSettings.updatedAt) appSettings = { year: s.year || null, roles: s.roles || {}, updatedAt: s.updatedAt };
+  if (s && s.updatedAt > appSettings.updatedAt) {
+    appSettings = { year: s.year || null, roles: s.roles || {}, shortcuts: Array.isArray(s.shortcuts) ? s.shortcuts : [], updatedAt: s.updatedAt };
+    renderCustomShortcuts();
+  }
 }
+
+// ==================== 헤더 바로가기: 내가 추가한 사이트 ====================
+// 목록은 appSettings.shortcuts에 담겨 설정과 함께 서버(GAS saveAppSettings)에 저장 → 다른 기기에서도 보임
+const SC_COLORS = [
+  { bg:'#FAEEDA', bd:'#EF9F27', fg:'#633806' },
+  { bg:'#FCEBEB', bd:'#F09595', fg:'#791F1F' },
+  { bg:'#E1F5EE', bd:'#5DCAA5', fg:'#085041' },
+  { bg:'#E6F1FB', bd:'#85B7EB', fg:'#0C447C' },
+  { bg:'#F1EFE8', bd:'#B4B2A9', fg:'#444441' },
+  { bg:'#FBEAF0', bd:'#ED93B1', fg:'#72243E' },
+];
+const escHtml = (t) => String(t).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+function scColor(i) { return SC_COLORS[i % SC_COLORS.length]; }
+function scFullLabel(name) {
+  // 4글자 이상이면 두 줄로 나눠 타일 안에 들어가게
+  if (name.length < 4) return escHtml(name);
+  const half = Math.ceil(name.length / 2);
+  return escHtml(name.slice(0, half)) + '<br>' + escHtml(name.slice(half));
+}
+function renderCustomShortcuts() {
+  const box = document.getElementById('custom-shortcuts');
+  if (!box) return;
+  const list = appSettings.shortcuts || [];
+  box.innerHTML = list.map((sc, i) => {
+    const c = scColor(i);
+    return `<a class="shortcut-tile" href="${escHtml(sc.url)}" target="_blank" rel="noopener" title="${escHtml(sc.name)}" aria-label="${escHtml(sc.name)} 사이트 열기" style="background:${c.bg};border-color:${c.bd};color:${c.fg};"><span class="t-full">${scFullLabel(sc.name)}</span><span class="t-short">${escHtml(sc.name.slice(0, 3))}</span></a>`;
+  }).join('');
+  const listEl = document.getElementById('sc-list');
+  if (listEl) {
+    listEl.innerHTML = list.length ? list.map((sc, i) => {
+      const c = scColor(i);
+      return `<div class="sc-item"><span class="sc-swatch" style="background:${c.bg};border-color:${c.bd};"></span><span class="sc-name">${escHtml(sc.name)}</span><span class="sc-url">${escHtml(sc.url)}</span><button class="sc-del" onclick="removeShortcut(${i})" title="삭제" aria-label="${escHtml(sc.name)} 삭제">×</button></div>`;
+    }).join('') : '<div class="sc-empty">아직 추가한 사이트가 없어요.</div>';
+  }
+}
+function setScHint(text, color) {
+  const hint = document.getElementById('sc-hint');
+  hint.textContent = text; hint.style.color = color || '';
+}
+window.openShortcutModal = () => {
+  renderCustomShortcuts();
+  document.getElementById('sc-name').value = '';
+  document.getElementById('sc-url').value = '';
+  setScHint('이름은 6글자까지예요. 추가한 사이트는 다른 기기에서도 보여요.');
+  document.getElementById('shortcut-modal').classList.remove('hidden');
+  document.getElementById('sc-name').focus();
+};
+window.closeShortcutModal = (e) => { if (e.target === document.getElementById('shortcut-modal')) closeShortcutModalDirect(); };
+window.closeShortcutModalDirect = () => document.getElementById('shortcut-modal').classList.add('hidden');
+window.addShortcut = () => {
+  const name = document.getElementById('sc-name').value.trim();
+  let url = document.getElementById('sc-url').value.trim();
+  if (!name || !url) return setScHint('이름과 주소를 모두 적어 주세요.', '#E24B4A');
+  if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
+  try { const u = new URL(url); if (!u.hostname.includes('.')) throw 0; url = u.href; }
+  catch(e) { return setScHint('주소를 다시 확인해 주세요. (예: www.edunet.net)', '#E24B4A'); }
+  appSettings = { ...appSettings, shortcuts: [...(appSettings.shortcuts || []), { name, url }], updatedAt: Date.now() };
+  persistSettings();
+  renderCustomShortcuts();
+  setScHint(`'${name}' 추가 완료! 계속 추가하거나 ×로 닫으세요.`, '#2e7d32');
+  document.getElementById('sc-name').value = '';
+  document.getElementById('sc-url').value = '';
+  document.getElementById('sc-name').focus();
+};
+window.removeShortcut = (i) => {
+  const list = [...(appSettings.shortcuts || [])];
+  const sc = list[i];
+  if (!sc || !confirm(`'${sc.name}' 바로가기를 지울까요?`)) return;
+  list.splice(i, 1);
+  appSettings = { ...appSettings, shortcuts: list, updatedAt: Date.now() };
+  persistSettings();
+  renderCustomShortcuts();
+};
 
 // ==================== 초기화 ====================
 window.addEventListener('DOMContentLoaded', () => {
@@ -2117,7 +2193,7 @@ window.resetTimetableSheet = async () => {
 };
 
 // ==================== 7번: 버전 관리 ====================
-const APP_VERSION = 'v.17';
+const APP_VERSION = 'v.18';
 window.addEventListener('DOMContentLoaded', () => {
   // 버전 표시
   const vEl = document.getElementById('app-version');
